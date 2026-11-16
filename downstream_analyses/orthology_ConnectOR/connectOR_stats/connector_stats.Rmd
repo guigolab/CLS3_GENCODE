@@ -32,14 +32,14 @@
 ##########################################################################################
 # Set paths <----- Update required before running
 ##########################################################################################
-export liftOver=PATH/TO/LIFTOVER
+utils=../../utils/
 
 
 ##########################################################################################
 # Clean-up generated data
 ##########################################################################################
 echo '++++++ Cleaning up data from previous run ++++++'
-rm -r ./.temp/
+rm -r .temp/
 echo '>> Done <<'
 
 
@@ -55,14 +55,14 @@ set -o pipefail # exit on any non-0 exit status in pipe
 ##########################################################################################
 echo '++++++ Creating necessary directory structure ++++++'
 # Dir for .temp data
-mkdir ./.temp/
+mkdir .temp/
 echo '>> Done <<'
 
 
 ##########################################################################################
 # Move to working dir
 ##########################################################################################
-cd ./.temp/
+cd .temp/
 
 
 ##########################################################################################
@@ -87,31 +87,31 @@ echo '>> Done <<'
 ##########################################################################################
 # Convert annotations to bed6 with gene_id (exon level)
 echo "++++++++++ Convert annotations to exon level bed6"
-zcat gencode.v47.long_noncoding_RNAs.gtf.gz | awk '$3=="exon"' | ../../../Utils/gff2bed_simplistic_geneID - > gencode.v47.long_noncoding_RNAs.bed6
-zcat gencode.vM36.long_noncoding_RNAs.gtf.gz | awk '$3=="exon"' | ../../../Utils/gff2bed_simplistic_geneID - > gencode.vM36.long_noncoding_RNAs.bed6
-zcat gencode.v27.long_noncoding_RNAs.gtf.gz | awk '$3=="exon"' | ../../../Utils/gff2bed_simplistic_geneID - > gencode.v27.long_noncoding_RNAs.bed6
-zcat gencode.vM16.long_noncoding_RNAs.gtf.gz | awk '$3=="exon"' | ../../../Utils/gff2bed_simplistic_geneID - > gencode.vM16.long_noncoding_RNAs.bed6
+zcat gencode.v47.long_noncoding_RNAs.gtf.gz | awk '$3=="exon"' | $utils/gff2bed_simplistic_geneID - > gencode.v47.long_noncoding_RNAs.bed6
+zcat gencode.vM36.long_noncoding_RNAs.gtf.gz | awk '$3=="exon"' | $utils/gff2bed_simplistic_geneID - > gencode.vM36.long_noncoding_RNAs.bed6
+zcat gencode.v27.long_noncoding_RNAs.gtf.gz | awk '$3=="exon"' | $utils/gff2bed_simplistic_geneID - > gencode.v27.long_noncoding_RNAs.bed6
+zcat gencode.vM16.long_noncoding_RNAs.gtf.gz | awk '$3=="exon"' | $utils/gff2bed_simplistic_geneID - > gencode.vM16.long_noncoding_RNAs.bed6
 
 # LiftOver ConnectOR-optimized-main/scripts/liftOver
 echo "++++++++++ LiftOver"
-$liftOver -minMatch=0.3 gencode.v47.long_noncoding_RNAs.bed6 hg38ToMm39.over.chain.gz gencode.v47.long_noncoding_RNAs.mm39.bed6 gencode.v47.long_noncoding_RNAs.unMapped
-$liftOver -minMatch=0.3 gencode.v27.long_noncoding_RNAs.bed6 hg38ToMm10.over.chain.gz gencode.v27.long_noncoding_RNAs.mm10.bed6 gencode.v27.long_noncoding_RNAs.unMapped
-$liftOver -minMatch=0.3 gencode.vM36.long_noncoding_RNAs.bed6 mm39ToHg38.over.chain.gz gencode.vM36.long_noncoding_RNAs.hg38.bed6 gencode.vM36.long_noncoding_RNAs.unMapped
-$liftOver -minMatch=0.3 gencode.vM16.long_noncoding_RNAs.bed6 mm10ToHg38.over.chain.gz gencode.vM16.long_noncoding_RNAs.hg38.bed6 gencode.vM16.long_noncoding_RNAs.unMapped
+$utils/liftOver -minMatch=0.3 gencode.v47.long_noncoding_RNAs.bed6 hg38ToMm39.over.chain.gz gencode.v47.long_noncoding_RNAs.mm39.bed6 gencode.v47.long_noncoding_RNAs.unMapped
+$utils/liftOver -minMatch=0.3 gencode.v27.long_noncoding_RNAs.bed6 hg38ToMm10.over.chain.gz gencode.v27.long_noncoding_RNAs.mm10.bed6 gencode.v27.long_noncoding_RNAs.unMapped
+$utils/liftOver -minMatch=0.3 gencode.vM36.long_noncoding_RNAs.bed6 mm39ToHg38.over.chain.gz gencode.vM36.long_noncoding_RNAs.hg38.bed6 gencode.vM36.long_noncoding_RNAs.unMapped
+$utils/liftOver -minMatch=0.3 gencode.vM16.long_noncoding_RNAs.bed6 mm10ToHg38.over.chain.gz gencode.vM16.long_noncoding_RNAs.hg38.bed6 gencode.vM16.long_noncoding_RNAs.unMapped
 
 # Report results to a file
 echo "++++++++++ Report results to a full file (with gene_ids)"
 echo -e "version\tgene_id\ttype" > ../results_full.tsv
-cat gencode.v47.long_noncoding_RNAs.mm39.bed6 | awk '{print $4}' | sort | uniq | grep "\S" | awk '{print "v47\t$1\tlifted"}' >> ../results_full.tsv
-cat gencode.v27.long_noncoding_RNAs.mm10.bed6 | awk '{print $4}' | sort | uniq | grep "\S" | awk '{print "v27\t$1\tlifted"}' >> ../results_full.tsv
-cat gencode.vM36.long_noncoding_RNAs.hg38.bed6 | awk '{print $4}' | sort | uniq | grep "\S" | awk '{print "vM36\t$1\tlifted"}' >> ../results_full.tsv
-cat gencode.vM16.long_noncoding_RNAs.hg38.bed6 | awk '{print $4}' | sort | uniq | grep "\S" | awk '{print "vM16\t$1\tlifted"}' >> ../results_full.tsv
+cat gencode.v47.long_noncoding_RNAs.mm39.bed6 | awk '{print $4}' | sort | uniq | grep "\S" | awk '{print "v47\t"$1"\tlifted"}' >> ../results_full.tsv
+cat gencode.v27.long_noncoding_RNAs.mm10.bed6 | awk '{print $4}' | sort | uniq | grep "\S" | awk '{print "v27\t"$1"\tlifted"}' >> ../results_full.tsv
+cat gencode.vM36.long_noncoding_RNAs.hg38.bed6 | awk '{print $4}' | sort | uniq | grep "\S" | awk '{print "vM36\t"$1"\tlifted"}' >> ../results_full.tsv
+cat gencode.vM16.long_noncoding_RNAs.hg38.bed6 | awk '{print $4}' | sort | uniq | grep "\S" | awk '{print "vM16\t"$1"\tlifted"}' >> ../results_full.tsv
 
 echo "++++++++++ Report results to a short file (only numbers)"
-total_47=`zcat gencode.v47.long_noncoding_RNAs.gtf.gz | ./extract.gtf.tags.sh - gene_id | sort | uniq | grep "\S" | wc -l`
-total_27=`zcat gencode.v27.long_noncoding_RNAs.gtf.gz | ./extract.gtf.tags.sh - gene_id | sort | uniq | grep "\S" | wc -l`
-total_M36=`zcat gencode.vM36.long_noncoding_RNAs.gtf.gz | ./extract.gtf.tags.sh - gene_id | sort | uniq | grep "\S" | wc -l`
-total_M16=`zcat gencode.vM16.long_noncoding_RNAs.gtf.gz | ./extract.gtf.tags.sh - gene_id | sort | uniq | grep "\S" | wc -l`
+total_47=`zcat gencode.v47.long_noncoding_RNAs.gtf.gz | $utils/extract.gtf.tags.sh - gene_id | sort | uniq | grep "\S" | wc -l`
+total_27=`zcat gencode.v27.long_noncoding_RNAs.gtf.gz | $utils/extract.gtf.tags.sh - gene_id | sort | uniq | grep "\S" | wc -l`
+total_M36=`zcat gencode.vM36.long_noncoding_RNAs.gtf.gz | $utils/extract.gtf.tags.sh - gene_id | sort | uniq | grep "\S" | wc -l`
+total_M16=`zcat gencode.vM16.long_noncoding_RNAs.gtf.gz | $utils/extract.gtf.tags.sh - gene_id | sort | uniq | grep "\S" | wc -l`
 
 lifted_47=`cat gencode.v47.long_noncoding_RNAs.mm39.bed6 | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
 lifted_27=`cat gencode.v27.long_noncoding_RNAs.mm10.bed6 | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
@@ -311,11 +311,10 @@ df_connector_stats %>%
   
 # Preview
 connector_stats_plot
-  
 ```
 
 # Export to pdf
 ```{r}
-pdf(file="./connector_stats.pdf", width = 12, height = 5)
+pdf(file="connector_stats.pdf", width = 12, height = 5)
 connector_stats_plot
 ```
