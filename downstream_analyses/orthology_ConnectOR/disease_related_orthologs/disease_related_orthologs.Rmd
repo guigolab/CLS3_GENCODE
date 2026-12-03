@@ -14,6 +14,11 @@
                                                                                                                 
 ```{bash, engine.opts='-l'}
 ##########################################################################################
+# Set paths
+##########################################################################################
+utils=../../utils/
+
+##########################################################################################
 # Clean-up generated data
 ##########################################################################################
 echo '++++++ Cleaning up data from previous run ++++++'
@@ -42,7 +47,7 @@ cd .temp/
 ##########################################################################################
 # Download annotations
 ##########################################################################################
-echo "++++++++++ Download annotations"
+echo "++++++++++ Downloading annotations"
 wget --no-verbose "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_47/gencode.v47.annotation.gtf.gz"
 wget --no-verbose "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M36/gencode.vM36.annotation.gtf.gz"
 wget --no-verbose "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_27/gencode.v27.annotation.gtf.gz"
@@ -50,25 +55,15 @@ wget --no-verbose "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/rel
 sleep 1
 echo '>> Done <<'
 
-echo "++++++++++ Download datasets"
-# Download LncRNADisease v3.0
-## Was downloaded manually. Description in README.md in this directory.
-echo '>> Done <<'
-
 ##########################################################################################
 # Transform the data
 ##########################################################################################
 # Extract geneIDs from annotations
 echo "++++++++++ Extracting genes from annotations"
-zcat gencode.v47.annotation.gtf.gz | ../skipcomments - | awk '$3=="gene"{print $1"\t"$10"\t"$12"\t"$14}' | sed 's/"//g' | sed 's/;//g' > gencode.v47.genes.tsv
-zcat gencode.vM36.annotation.gtf.gz | ../skipcomments - | awk '$3=="gene"{print $1"\t"$10"\t"$12"\t"$14}' | sed 's/"//g' | sed 's/;//g' > gencode.vM36.genes.tsv
-zcat gencode.v27.annotation.gtf.gz | ../skipcomments - | awk '$3=="gene"{print $1"\t"$10"\t"$12"\t"$14}' | sed 's/"//g' | sed 's/;//g' > gencode.v27.genes.tsv
-zcat gencode.vM16.annotation.gtf.gz | ../skipcomments - | awk '$3=="gene"{print $1"\t"$10"\t"$12"\t"$14}' | sed 's/"//g' | sed 's/;//g' > gencode.vM16.genes.tsv
-echo '>> Done <<'
-
-# Extract disease related genes from annotations
-echo "++++++++++ Extracting disease related genes from annotations"
-## Section moved to R
+zcat gencode.v47.annotation.gtf.gz | $utils/skipcomments - | awk '$3=="gene"{print $1"\t"$10"\t"$12"\t"$14}' | sed 's/"//g' | sed 's/;//g' > gencode.v47.genes.tsv
+zcat gencode.vM36.annotation.gtf.gz | $utils/skipcomments - | awk '$3=="gene"{print $1"\t"$10"\t"$12"\t"$14}' | sed 's/"//g' | sed 's/;//g' > gencode.vM36.genes.tsv
+zcat gencode.v27.annotation.gtf.gz | $utils/skipcomments - | awk '$3=="gene"{print $1"\t"$10"\t"$12"\t"$14}' | sed 's/"//g' | sed 's/;//g' > gencode.v27.genes.tsv
+zcat gencode.vM16.annotation.gtf.gz | $utils/skipcomments - | awk '$3=="gene"{print $1"\t"$10"\t"$12"\t"$14}' | sed 's/"//g' | sed 's/;//g' > gencode.vM16.genes.tsv
 echo '>> Done <<'
 
 ##########################################################################################
