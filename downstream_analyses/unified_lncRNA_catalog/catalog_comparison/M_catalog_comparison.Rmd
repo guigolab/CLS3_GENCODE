@@ -19,7 +19,7 @@
 # +++++++++++++++++++++++++++++++++++++++++++++
 # 1) Catalogs in gtf.gz file format in unified_lncRNA_catalog/data/M_catalogs/ directory.
 # 2) Additional files in unified_lncRNA_catalog/data/additional/ directory.
-# 3) Installed bedtools v2.31.0
+# 3) Installed bedtools v2.30.0
 # 4) Utils in unified_lncRNA_catalog/utils/ directory:
 #     - bed12togff
 #     - buildLoci.pl
