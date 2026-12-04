@@ -30,39 +30,42 @@ mkdir .temp/H_tmerged/
 cd .temp/
 
 # Set paths
-utils=../../Utils
+utils=../../utils
+additional=../../data/additional/
+masterTable=../../data/masterTable/
+H_catalogs=../../data/H_catalogs/
 
 # Copy necessary files
 ## Full Gencode.v47 annotation
-zcat ../../Data/Additional/gencode.v47.chr_patch_hapl_scaff.annotation.gtf.gz > gencode.v47.chr_patch_hapl_scaff.annotation.gtf
+zcat $additional/gencode.v47.chr_patch_hapl_scaff.annotation.gtf.gz > gencode.v47.chr_patch_hapl_scaff.annotation.gtf
 ## Full mT
-cp ../../Data/masterTable/Hv3_masterTable_refined.gtf.gz .
+cp $masterTable/Hv3_masterTable_refined.gtf.gz .
 ## Spliced mT
-cp ../../Data/masterTable/Hv3_splicedmasterTable_refined.gtf.gz .
+cp $masterTable/Hv3_splicedmasterTable_refined.gtf.gz .
 # samplesMetadata
-cp ../../Data/masterTable/Hv3_metadata.tsv.gz .
+cp $masterTable/Hv3_metadata.tsv.gz .
 # TargetDesign
-cp ../../Data/masterTable/Hv3_CLS3_targetDesign.gtf.gz .
+cp $masterTable/Hv3_CLS3_targetDesign.gtf.gz .
 # human Catalogs (only main chr, exclude chrM)
 ## longNonCoding
-zcat ../../Data/H_catalogs/bigTranscriptome.gtf.gz | $utils/gff2bed_full.pl - | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/bigTranscriptome.hg38.bed12
-zcat ../../Data/H_catalogs/fantomCat.gtf.gz | $utils/gff2bed_full.pl - | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/fantomCat.hg38.bed12
-zcat ../../Data/H_catalogs/gencode20+.gtf.gz | $utils/gff2bed_full.pl - | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/gencode20+.hg38.bed12
-zcat ../../Data/H_catalogs/miTranscriptome.gtf.gz | $utils/gff2bed_full.pl - | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/miTranscriptome.hg38.bed12
-zcat ../../Data/H_catalogs/NONCODE.gtf.gz | $utils/gff2bed_full.pl - | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/NONCODE.hg38.bed12
-zcat ../../Data/H_catalogs/refSeq.gtf.gz | $utils/gff2bed_full.pl - | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/refSeq.hg38.bed12
+zcat $H_catalogs/bigTranscriptome.gtf.gz | $utils/gff2bed_full.pl - | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/bigTranscriptome.hg38.bed12
+zcat $H_catalogs/fantomCat.gtf.gz | $utils/gff2bed_full.pl - | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/fantomCat.hg38.bed12
+zcat $H_catalogs/gencode20+.gtf.gz | $utils/gff2bed_full.pl - | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/gencode20+.hg38.bed12
+zcat $H_catalogs/miTranscriptome.gtf.gz | $utils/gff2bed_full.pl - | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/miTranscriptome.hg38.bed12
+zcat $H_catalogs/NONCODE.gtf.gz | $utils/gff2bed_full.pl - | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/NONCODE.hg38.bed12
+zcat $H_catalogs/refSeq.gtf.gz | $utils/gff2bed_full.pl - | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/refSeq.hg38.bed12
 ## smallNonCoding
-zcat ../../Data/H_catalogs/miRNA.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/miRNA.hg38.bed12
-zcat ../../Data/H_catalogs/snoRNA.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/snoRNA.hg38.bed12
-zcat ../../Data/H_catalogs/snRNA.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/snRNA.hg38.bed12
+zcat $H_catalogs/miRNA.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/miRNA.hg38.bed12
+zcat $H_catalogs/snoRNA.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/snoRNA.hg38.bed12
+zcat $H_catalogs/snRNA.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/snRNA.hg38.bed12
 ## putative
-zcat ../../Data/H_catalogs/CMfinderCRSs.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' | awk -F"\t" '{OFS=FS}$5="0"' | awk -F"\t" '{OFS=FS}$4="CMfinderCRSs."$4"."$1"."$2"."$3"."$6' | $utils/bed2gff.pl - | $utils/gff2bed_full.pl - > ./H_catalogs/CMfinderCRSs.hg38.bed12
-zcat ../../Data/H_catalogs/GWAScatalog.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' | awk -F"\t" '{OFS=FS}$6="+",$5="0"' | awk -F"\t" '{OFS=FS}$4="GWAScatalog."$4"."$6"."$1"."$2"."$3"."$6' | $utils/bed2gff.pl - | $utils/gff2bed_full.pl - > ./H_catalogs/GWAScatalog.hg38.bed12
-zcat ../../Data/H_catalogs/phyloCSF.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' | awk -F"\t" '{OFS=FS}$4="phyloCSF."$4"."$1"."$2"."$3"."$6' > ./H_catalogs/phyloCSF.hg38.bed12
-zcat ../../Data/H_catalogs/UCE.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' | awk -F"\t" '{OFS=FS}$6="+",$5="0"' | awk -F"\t" '{OFS=FS}$4="UCE."$4"."$6"."$1"."$2"."$3"."$6' | $utils/bed2gff.pl - | $utils/gff2bed_full.pl - > ./H_catalogs/UCE.hg38.bed12
+zcat $H_catalogs/CMfinderCRSs.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' | awk -F"\t" '{OFS=FS}$5="0"' | awk -F"\t" '{OFS=FS}$4="CMfinderCRSs."$4"."$1"."$2"."$3"."$6' | $utils/bed2gff.pl - | $utils/gff2bed_full.pl - > ./H_catalogs/CMfinderCRSs.hg38.bed12
+zcat $H_catalogs/GWAScatalog.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' | awk -F"\t" '{OFS=FS}$6="+",$5="0"' | awk -F"\t" '{OFS=FS}$4="GWAScatalog."$4"."$6"."$1"."$2"."$3"."$6' | $utils/bed2gff.pl - | $utils/gff2bed_full.pl - > ./H_catalogs/GWAScatalog.hg38.bed12
+zcat $H_catalogs/phyloCSF.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' | awk -F"\t" '{OFS=FS}$4="phyloCSF."$4"."$1"."$2"."$3"."$6' > ./H_catalogs/phyloCSF.hg38.bed12
+zcat $H_catalogs/UCE.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' | awk -F"\t" '{OFS=FS}$6="+",$5="0"' | awk -F"\t" '{OFS=FS}$4="UCE."$4"."$6"."$1"."$2"."$3"."$6' | $utils/bed2gff.pl - | $utils/gff2bed_full.pl - > ./H_catalogs/UCE.hg38.bed12
 ## enhancers
-zcat ../../Data/H_catalogs/fantomEnhancers.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/fantomEnhancers.hg38.bed12
-zcat ../../Data/H_catalogs/VISTAenhancers.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' | awk -F"\t" '{OFS=FS}$6="+",$5="0"' | $utils/bed2gff.pl - | $utils/gff2bed_full.pl - > ./H_catalogs/VISTAenhancers.hg38.bed12
+zcat $H_catalogs/fantomEnhancers.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' > ./H_catalogs/fantomEnhancers.hg38.bed12
+zcat $H_catalogs/VISTAenhancers.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,2}$/ {print $0}' | awk -F"\t" '{OFS=FS}$6="+",$5="0"' | $utils/bed2gff.pl - | $utils/gff2bed_full.pl - > ./H_catalogs/VISTAenhancers.hg38.bed12
 
 ## Extract target_ids detected in mT
 ### Extract target_ids with artifact tags
@@ -76,7 +79,7 @@ zcat Hv3_masterTable_refined_targets_with_artifacts.tsv.gz | awk '$2=="no"{print
 ################
 # Create list of all catalog transcript ids (not only main chr etc.)
 ## For diagnostics only
-zcat ../../Data/H_catalogs/bigTranscriptome.gtf.gz ../../Data/H_catalogs/fantomCat.gtf.gz ../../Data/H_catalogs/gencode20+.gtf.gz ../../Data/H_catalogs/miTranscriptome.gtf.gz ../../Data/H_catalogs/NONCODE.gtf.gz ../../Data/H_catalogs/refSeq.gtf.gz | $utils/gff2bed_full.pl - | awk '{print $4}' | sort | uniq > temp.H_concat_longNonCoding.tx.ids
+zcat $H_catalogs/bigTranscriptome.gtf.gz $H_catalogs/fantomCat.gtf.gz $H_catalogs/gencode20+.gtf.gz $H_catalogs/miTranscriptome.gtf.gz $H_catalogs/NONCODE.gtf.gz $H_catalogs/refSeq.gtf.gz | $utils/gff2bed_full.pl - | awk '{print $4}' | sort | uniq > temp.H_concat_longNonCoding.tx.ids
 # Transform data
 ## Concatenate human catalogs into 1 file (remove tx with inconsistent strand);
 ### Only non-lifted (so for human - all catalogs)
@@ -167,7 +170,7 @@ while read file || [ -n "$file" ]
 ################  
 # Create list of all catalog transcript ids (not only main chr etc.)
 ## For diagnostics only
-zcat  ../../Data/H_catalogs/miRNA.bed.gz ../../Data/H_catalogs/snoRNA.bed.gz ../../Data/H_catalogs/snRNA.bed.gz | awk '{print $4}' | sort | uniq > temp.H_concat_smallNonCoding.tx.ids
+zcat  $H_catalogs/miRNA.bed.gz $H_catalogs/snoRNA.bed.gz $H_catalogs/snRNA.bed.gz | awk '{print $4}' | sort | uniq > temp.H_concat_smallNonCoding.tx.ids
 # Transform data
 ## Concatenate human catalogs into 1 file ();
 cat ./H_catalogs/miRNA.hg38.bed12 ./H_catalogs/snoRNA.hg38.bed12 ./H_catalogs/snRNA.hg38.bed12 | sort | uniq | grep "\S" > ./H_catalogs/H_concat_smallNonCoding.hg38.bed12
@@ -257,7 +260,7 @@ while read file || [ -n "$file" ]
 ################
 # Create list of all catalog transcript ids (not only main chr etc.)
 ## For diagnostics only
-zcat ../../Data/H_catalogs/CMfinderCRSs.bed.gz ../../Data/H_catalogs/GWAScatalog.bed.gz ../../Data/H_catalogs/phyloCSF.bed.gz ../../Data/H_catalogs/UCE.bed.gz | awk '{print $4}' | sort | uniq > temp.H_concat_putative.tx.ids
+zcat $H_catalogs/CMfinderCRSs.bed.gz $H_catalogs/GWAScatalog.bed.gz $H_catalogs/phyloCSF.bed.gz $H_catalogs/UCE.bed.gz | awk '{print $4}' | sort | uniq > temp.H_concat_putative.tx.ids
 # Transform data
 ## Concatenate human catalogs into 1 file ();
 cat ./H_catalogs/CMfinderCRSs.hg38.bed12 ./H_catalogs/GWAScatalog.hg38.bed12 ./H_catalogs/phyloCSF.hg38.bed12 ./H_catalogs/UCE.hg38.bed12 | sort | uniq | grep "\S" > ./H_catalogs/H_concat_putative.hg38.bed12
@@ -352,7 +355,7 @@ while read file || [ -n "$file" ]
 ################
 # Create list of all catalog transcript ids (not only main chr etc.)
 ## For diagnostics only
-zcat ../../Data/H_catalogs/fantomEnhancers.bed.gz ../../Data/H_catalogs/VISTAenhancers.bed.gz | awk '{print $4}' | sort | uniq > temp.H_concat_enhancers.tx.ids
+zcat $H_catalogs/fantomEnhancers.bed.gz $H_catalogs/VISTAenhancers.bed.gz | awk '{print $4}' | sort | uniq > temp.H_concat_enhancers.tx.ids
 # Transform data
 ## Concatenate human catalogs into 1 file ();
 cat ./H_catalogs/fantomEnhancers.hg38.bed12 ./H_catalogs/VISTAenhancers.hg38.bed12 | sort | uniq | grep "\S" > ./H_catalogs/H_concat_enhancers.hg38.bed12
