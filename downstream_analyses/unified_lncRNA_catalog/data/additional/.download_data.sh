@@ -25,19 +25,13 @@ wget "https://public-docs.crg.es/rguigo/Papers/2017_lagarde-uszczynska_CLS/data/
 # Extract:
 gzip -d mm10.polyAsignals.bed.gz
 
-############ hg38 CAGE peaks ############
-wget "https://github.com/guigolab/cls3-final-files-description/releases/download/data.files.v1/hg38_fair+new_CAGE_peaks_phase1and2.bed"
-
-############ mm10 CAGE peaks ############
-
-
 ############ Human recount3 data (recount3_final.pass1.gff3.gz) ############
 # Download:
-wget "https://github.com/guigolab/cls3-final-files-description/releases/download/data.files.v1/recount3_final.pass1.gff3.gz"
+wget -O hg38_recount3.gff3.gz "https://zenodo.org/records/15004659/files/hg38_recoung3.gff3.gz?download=1"
 
 ############ Mouse recount3 data (m38_recount3.bed.gz) ############
 # Download 
-wget "https://zenodo.org/records/13946596/files/m38_recount3.bed.gz?download=1" -O m38_recount3.bed.gz
+wget -O m38_recount3.bed.gz "https://zenodo.org/records/15004659/files/m38_recount3.bed.gz?download=1" 
 
 ############ Gencode v47 ############
 wget "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_47/gencode.v47.chr_patch_hapl_scaff.annotation.gtf.gz"
