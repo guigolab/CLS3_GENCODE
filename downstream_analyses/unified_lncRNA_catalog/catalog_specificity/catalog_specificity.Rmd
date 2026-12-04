@@ -69,7 +69,7 @@ zcat $H_catalogs/VISTAenhancers.bed.gz | sort | uniq | awk '$1 ~ /^chr[0-9XY]{1,
 
 ## Extract target_ids detected in mT
 ### Extract target_ids with artifact tags
-zcat Hv3_masterTable_refined.gtf.gz | extract.gtf.tags.sh - target,artifact | grep "\S" | gzip > Hv3_masterTable_refined_targets_with_artifacts.tsv.gz
+zcat Hv3_masterTable_refined.gtf.gz | $utils/extract.gtf.tags.sh - target,artifact | grep "\S" | gzip > Hv3_masterTable_refined_targets_with_artifacts.tsv.gz
 ### Extract genuine target_ids
 zcat Hv3_masterTable_refined_targets_with_artifacts.tsv.gz | awk '$2=="no"{print$1}' | sed 's/,/\n/g' | sort | uniq | grep "\S" > Hv3_masterTable_refined_genuine_target.ids
 
@@ -86,7 +86,7 @@ zcat $H_catalogs/bigTranscriptome.gtf.gz $H_catalogs/fantomCat.gtf.gz $H_catalog
 cat ./H_catalogs/bigTranscriptome.hg38.bed12 ./H_catalogs/fantomCat.hg38.bed12 ./H_catalogs/gencode20+.hg38.bed12 ./H_catalogs/miTranscriptome.hg38.bed12 ./H_catalogs/NONCODE.hg38.bed12 ./H_catalogs/refSeq.hg38.bed12 | sort | uniq | grep -vFw "ENST00000610119.1" | grep "\S" > ./H_catalogs/H_concat_true_longNonCoding.hg38.bed12
 
 ## Extracting target_ids from targetDesign (take only long-nonCoding catalogs, cuz other ids are messed up after stripping - eg. can strip to: "1000")
-zcat Hv3_CLS3_targetDesign.gtf.gz | extract.gtf.tags.sh - target_id,target_category | awk '$2=="longNonCoding"{print$1}' | sort | uniq | grep "\S" | gzip > Hv3_longNonCoding_targets.ids.gz
+zcat Hv3_CLS3_targetDesign.gtf.gz | $utils/extract.gtf.tags.sh - target_id,target_category | awk '$2=="longNonCoding"{print$1}' | sort | uniq | grep "\S" | gzip > Hv3_longNonCoding_targets.ids.gz
 
 ## Extract transcript_ids that were targeted from target_ids (remove catalog name from first field and last 4 fields, fix broken mitrans ids ending with .+)
 ## For diagnostic check, loop and recount block
@@ -150,15 +150,15 @@ while read file || [ -n "$file" ]
     rm $name.detectedInGenuine.slice.tmerged.gtf
     echo "Adding numbers to the output file..."
     target_category="longNonCoding"
-    all_IC=`zcat ./H_tmerged/$name.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
+    all_IC=`zcat ./H_tmerged/$name.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
     all_TX=`cat $file | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
-    targeted_IC=`zcat ./H_tmerged/$name.targeted.slice.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
+    targeted_IC=`zcat ./H_tmerged/$name.targeted.slice.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
     targeted_TX=`cat $file | grep -Fwf Hv3_targeted_longNonCoding_tx.ids | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
-    detected_genuine_IC=`zcat ./H_tmerged/$name.detectedInGenuine.slice.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
+    detected_genuine_IC=`zcat ./H_tmerged/$name.detectedInGenuine.slice.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
     detected_genuine_TX=`cat $file | grep -Fwf H_longNonCoding_tx_ids_detected_in_genuinemT.ids | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
     detected_genuine_IC_GENCODE=`cat ${name}_IC_detected_GENCODE.ids | wc -l`
     detected_genuine_TX_GENCODE=`cat ${name}_TX_detected_GENCODE.ids | wc -l`
-    NOTdetected_genuine_IC=`zcat ./H_tmerged/$name.NOTdetectedInGenuine.slice.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
+    NOTdetected_genuine_IC=`zcat ./H_tmerged/$name.NOTdetectedInGenuine.slice.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
     NOTdetected_genuine_TX=`cat $file | grep -Fwf H_longNonCoding_tx_ids_NOTdetected_in_genuinemT.ids | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
     echo -e "$target_category\t$name\t$all_IC\t$all_TX\t$targeted_IC\t$targeted_TX\t$detected_genuine_IC\t$detected_genuine_IC_GENCODE\t$NOTdetected_genuine_IC\t$detected_genuine_TX\t$detected_genuine_TX_GENCODE\t$NOTdetected_genuine_TX" >> H_target_detection_results.tsv
     echo "++ Done ++"
@@ -176,7 +176,7 @@ zcat  $H_catalogs/miRNA.bed.gz $H_catalogs/snoRNA.bed.gz $H_catalogs/snRNA.bed.g
 cat ./H_catalogs/miRNA.hg38.bed12 ./H_catalogs/snoRNA.hg38.bed12 ./H_catalogs/snRNA.hg38.bed12 | sort | uniq | grep "\S" > ./H_catalogs/H_concat_smallNonCoding.hg38.bed12
 
 ## Extracting target_ids from targetDesign (take only small-nonCoding catalogs, cuz other ids are messed up after stripping - eg. can strip to: "1000")
-zcat Hv3_CLS3_targetDesign.gtf.gz | extract.gtf.tags.sh - target_id,target_category | awk '$2=="smallNonCoding"{print$1}' | sort | uniq | grep "\S" | gzip > Hv3_smallNonCoding_targets.ids.gz
+zcat Hv3_CLS3_targetDesign.gtf.gz | $utils/extract.gtf.tags.sh - target_id,target_category | awk '$2=="smallNonCoding"{print$1}' | sort | uniq | grep "\S" | gzip > Hv3_smallNonCoding_targets.ids.gz
 
 ## Extract transcript_ids that were targeted from target_ids (remove catalog name from first field and last 4 fields, fix broken mitrans ids ending with .+)
 ## For diagnostic check and loop
@@ -240,15 +240,15 @@ while read file || [ -n "$file" ]
     rm $name.detectedInGenuine.slice.tmerged.gtf
     echo "Adding numbers to the output file..."
     target_category="smallNonCoding"
-    all_IC=`zcat ./H_tmerged/$name.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
+    all_IC=`zcat ./H_tmerged/$name.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
     all_TX=`cat $file | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
-    targeted_IC=`zcat ./H_tmerged/$name.targeted.slice.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
+    targeted_IC=`zcat ./H_tmerged/$name.targeted.slice.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
     targeted_TX=`cat $file | grep -Fwf Hv3_targeted_smallNonCoding_tx.ids | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
-    detected_genuine_IC=`zcat ./H_tmerged/$name.detectedInGenuine.slice.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
+    detected_genuine_IC=`zcat ./H_tmerged/$name.detectedInGenuine.slice.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
     detected_genuine_TX=`cat $file | grep -Fwf H_smallNonCoding_tx_ids_detected_in_genuinemT.ids | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
     detected_genuine_IC_GENCODE=`cat ${name}_IC_detected_GENCODE.ids | wc -l`
     detected_genuine_TX_GENCODE=`cat ${name}_TX_detected_GENCODE.ids | wc -l`
-    NOTdetected_genuine_IC=`zcat ./H_tmerged/$name.NOTdetectedInGenuine.slice.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
+    NOTdetected_genuine_IC=`zcat ./H_tmerged/$name.NOTdetectedInGenuine.slice.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
     NOTdetected_genuine_TX=`cat $file | grep -Fwf H_smallNonCoding_tx_ids_NOTdetected_in_genuinemT.ids | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
     echo -e "$target_category\t$name\t$all_IC\t$all_TX\t$targeted_IC\t$targeted_TX\t$detected_genuine_IC\t$detected_genuine_IC_GENCODE\t$NOTdetected_genuine_IC\t$detected_genuine_TX\t$detected_genuine_TX_GENCODE\t$NOTdetected_genuine_TX" >> H_target_detection_results.tsv
     echo "++ Done ++"
@@ -266,7 +266,7 @@ zcat $H_catalogs/CMfinderCRSs.bed.gz $H_catalogs/GWAScatalog.bed.gz $H_catalogs/
 cat ./H_catalogs/CMfinderCRSs.hg38.bed12 ./H_catalogs/GWAScatalog.hg38.bed12 ./H_catalogs/phyloCSF.hg38.bed12 ./H_catalogs/UCE.hg38.bed12 | sort | uniq | grep "\S" > ./H_catalogs/H_concat_putative.hg38.bed12
 
 ## Extracting target_ids from targetDesign (take only putative catalogs)
-zcat Hv3_CLS3_targetDesign.gtf.gz | extract.gtf.tags.sh - target_id,target_category | awk '$2=="putative"{print$1}' | sort | uniq | grep "\S" | gzip > Hv3_putative_targets.ids.gz
+zcat Hv3_CLS3_targetDesign.gtf.gz | $utils/extract.gtf.tags.sh - target_id,target_category | awk '$2=="putative"{print$1}' | sort | uniq | grep "\S" | gzip > Hv3_putative_targets.ids.gz
 
 ## Extract transcript_ids that were targeted from target_ids (remove catalog name from first field and last 4 fields, fix broken mitrans ids ending with .+)
 ## For diagnostic check and loop
@@ -335,15 +335,15 @@ while read file || [ -n "$file" ]
     rm $name.detectedInGenuine.slice.tmerged.gtf
     echo "Adding numbers to the output file..."
     target_category="putative"
-    all_IC=`zcat ./H_tmerged/$name.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
+    all_IC=`zcat ./H_tmerged/$name.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
     all_TX=`cat $file | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
-    targeted_IC=`zcat ./H_tmerged/$name.targeted.slice.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
+    targeted_IC=`zcat ./H_tmerged/$name.targeted.slice.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
     targeted_TX=`cat $file | grep -Fwf Hv3_targeted_putative_tx.ids | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
-    detected_genuine_IC=`zcat ./H_tmerged/$name.detectedInGenuine.slice.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
+    detected_genuine_IC=`zcat ./H_tmerged/$name.detectedInGenuine.slice.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
     detected_genuine_TX=`cat $file | grep -Fwf H_putative_tx_ids_detected_in_genuinemT.ids | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
     detected_genuine_IC_GENCODE=`cat ${name}_IC_detected_GENCODE.ids | wc -l`
     detected_genuine_TX_GENCODE=`cat ${name}_TX_detected_GENCODE.ids | wc -l`
-    NOTdetected_genuine_IC=`zcat ./H_tmerged/$name.NOTdetectedInGenuine.slice.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
+    NOTdetected_genuine_IC=`zcat ./H_tmerged/$name.NOTdetectedInGenuine.slice.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
     NOTdetected_genuine_TX=`cat $file | grep -Fwf H_putative_tx_ids_NOTdetected_in_genuinemT.ids | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
     echo -e "$target_category\t$name\t$all_IC\t$all_TX\t$targeted_IC\t$targeted_TX\t$detected_genuine_IC\t$detected_genuine_IC_GENCODE\t$NOTdetected_genuine_IC\t$detected_genuine_TX\t$detected_genuine_TX_GENCODE\t$NOTdetected_genuine_TX" >> H_target_detection_results.tsv
     echo "++ Done ++"
@@ -361,7 +361,7 @@ zcat $H_catalogs/fantomEnhancers.bed.gz $H_catalogs/VISTAenhancers.bed.gz | awk 
 cat ./H_catalogs/fantomEnhancers.hg38.bed12 ./H_catalogs/VISTAenhancers.hg38.bed12 | sort | uniq | grep "\S" > ./H_catalogs/H_concat_enhancers.hg38.bed12
 
 ## Extracting target_ids from targetDesign (take only enhancers catalogs)
-zcat Hv3_CLS3_targetDesign.gtf.gz | extract.gtf.tags.sh - target_id,target_category | awk '$2=="enhancers"{print$1}' | sort | uniq | grep "\S" | gzip > Hv3_enhancers_targets.ids.gz
+zcat Hv3_CLS3_targetDesign.gtf.gz | $utils/extract.gtf.tags.sh - target_id,target_category | awk '$2=="enhancers"{print$1}' | sort | uniq | grep "\S" | gzip > Hv3_enhancers_targets.ids.gz
 
 ## Extract transcript_ids that were targeted from target_ids (remove catalog name from first field and last 4 fields, fix broken mitrans ids ending with .+)
 ## For diagnostic check and loop
@@ -425,15 +425,15 @@ while read file || [ -n "$file" ]
     rm $name.detectedInGenuine.slice.tmerged.gtf
     echo "Adding numbers to the output file..."
     target_category="enhancers"
-    all_IC=`zcat ./H_tmerged/$name.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
+    all_IC=`zcat ./H_tmerged/$name.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
     all_TX=`cat $file | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
-    targeted_IC=`zcat ./H_tmerged/$name.targeted.slice.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
+    targeted_IC=`zcat ./H_tmerged/$name.targeted.slice.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
     targeted_TX=`cat $file | grep -Fwf Hv3_targeted_enhancers_tx.ids | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
-    detected_genuine_IC=`zcat ./H_tmerged/$name.detectedInGenuine.slice.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
+    detected_genuine_IC=`zcat ./H_tmerged/$name.detectedInGenuine.slice.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
     detected_genuine_TX=`cat $file | grep -Fwf H_enhancers_tx_ids_detected_in_genuinemT.ids | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
     detected_genuine_IC_GENCODE=`cat ${name}_IC_detected_GENCODE.ids | wc -l`
     detected_genuine_TX_GENCODE=`cat ${name}_TX_detected_GENCODE.ids | wc -l`
-    NOTdetected_genuine_IC=`zcat ./H_tmerged/$name.NOTdetectedInGenuine.slice.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
+    NOTdetected_genuine_IC=`zcat ./H_tmerged/$name.NOTdetectedInGenuine.slice.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id | sort | uniq | grep "\S" | wc -l`
     NOTdetected_genuine_TX=`cat $file | grep -Fwf H_enhancers_tx_ids_NOTdetected_in_genuinemT.ids | awk '{print $4}' | sort | uniq | grep "\S" | wc -l`
     echo -e "$target_category\t$name\t$all_IC\t$all_TX\t$targeted_IC\t$targeted_TX\t$detected_genuine_IC\t$detected_genuine_IC_GENCODE\t$NOTdetected_genuine_IC\t$detected_genuine_TX\t$detected_genuine_TX_GENCODE\t$NOTdetected_genuine_TX" >> H_target_detection_results.tsv
     echo "++ Done ++"
@@ -449,6 +449,9 @@ rm -r Catalog_specificity/
 # Create directory tree
 mkdir Catalog_specificity/
 
+# Modify paths
+utils=../../../utils
+
 # Move to working dir
 cd Catalog_specificity/
 
@@ -456,11 +459,11 @@ echo "Analyzing files..."
 
 # Extract transcirpt_ids from contrains fiield of tmenrge output (has only one tx_id in contains tmerge output) #| grep -v ","
 ## For IC not detected in genuine
-zcat ../H_tmerged/H_concat_true_longNonCoding.NOTdetectedInGenuine.slice.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id,contains | sort | uniq | grep "\S" > H_extracted_transcripts.ids
+zcat ../H_tmerged/H_concat_true_longNonCoding.NOTdetectedInGenuine.slice.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id,contains | sort | uniq | grep "\S" > H_extracted_transcripts.ids
 ## For IC detected in genuine
-zcat ../H_tmerged/H_concat_true_longNonCoding.detectedInGenuine.slice.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id,contains | sort | uniq | grep "\S" > H_extracted_transcripts_detected.ids
+zcat ../H_tmerged/H_concat_true_longNonCoding.detectedInGenuine.slice.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id,contains | sort | uniq | grep "\S" > H_extracted_transcripts_detected.ids
 ## For IC from merged-lncRNAs
-zcat ../H_tmerged/H_concat_true_longNonCoding.tmerged.gtf.gz | extract.gtf.tags.sh - transcript_id,contains | sort | uniq | grep "\S" > H_extracted_transcripts_mergedRNAs.ids
+zcat ../H_tmerged/H_concat_true_longNonCoding.tmerged.gtf.gz | $utils/extract.gtf.tags.sh - transcript_id,contains | sort | uniq | grep "\S" > H_extracted_transcripts_mergedRNAs.ids
 
 
 # Create table with tx_ids and catalog name
