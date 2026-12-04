@@ -1,0 +1,20 @@
+# Rproject files
+.Rproj.user
+*.Rproj
+.Rhistory
+.RData
+.Ruserdata
+
+# Downloadable files
+.temp*
+data/masterTable/Hv3_masterTable_refined.gtf.gz
+data/masterTable/Hv3_splicedmasterTable_refined.gtf.gz
+data/masterTable/Mv2_masterTable_refined.gtf.gz
+data/masterTable/Mv2_splicedmasterTable_refined.gtf.gz
+data/additional/*.gz
+data/additional/*.sizes
+data/additional/hg38.polyAsignals.bed
+data/additional/mm10.polyAsignals.bed
+
+# Outdated
+old/
