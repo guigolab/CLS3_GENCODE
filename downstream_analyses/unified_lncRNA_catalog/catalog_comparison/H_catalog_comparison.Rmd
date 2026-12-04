@@ -17,10 +17,10 @@
 # +++++++++++++++++++++++++++++++++++++++++++++
 # REQUIREMENTS
 # +++++++++++++++++++++++++++++++++++++++++++++
-# 1) Catalogs in gtf.gz file format in ./Data/H_catalogs/ directory.
-# 2) Additional files in ../../Data/Additional/ directory.
+# 1) Catalogs in gtf.gz file format in unified_lncRNA_catalog/data/H_catalogs/ directory.
+# 2) Additional files in unified_lncRNA_catalog/data/additional/ directory.
 # 3) Installed bedtools v2.31.0
-# 4) Utils in ../../Utils/ directory:
+# 4) Utils in unified_lncRNA_catalog/utils/ directory:
 #     - bed12togff
 #     - buildLoci.pl
 #     - gffToHash.pm
@@ -33,7 +33,8 @@
 # +++++++++++++++++++++++++++++++++++++++++++++
 # DESCRIPTION
 # +++++++++++++++++++++++++++++++++++++++++++++
-# Takes data in gtf format from ./Data/H_catalogs/ and calculates human catalog comparison plot input
+# Takes data in gtf format from unified_lncRNA_catalog/data/H_catalogs/
+# and calculates human catalog comparison plot input
 
 ##########################################################################################
 # Clean-up generated data
@@ -66,19 +67,19 @@ set -o pipefail # exit on any non-0 exit status in pipe
 cd .temp_H/
 
 # Set paths
-utils=../../Utils
+utils=../../utils
 
 # Copy H_catalogs
-cp ../../Data/H_catalogs/bigTranscriptome.gtf.gz ./H_catalogs/
-cp ../../Data/H_catalogs/fantomCat.gtf.gz ./H_catalogs/
-cp ../../Data/H_catalogs/gencode20+.gtf.gz ./H_catalogs/
-cp ../../Data/H_catalogs/miTranscriptome.gtf.gz ./H_catalogs/
-cp ../../Data/H_catalogs/NONCODE.gtf.gz ./H_catalogs/
-cp ../../Data/H_catalogs/refSeq.gtf.gz ./H_catalogs/
-cp ../../Data/H_catalogs/gen27.gtf.gz ./H_catalogs/
-cp ../../Data/H_catalogs/gen47.gtf.gz ./H_catalogs/
-cp ../../Data/H_catalogs/chess3_1_2_GRCh38_lncRNA.gtf.gz ./H_catalogs/
-cp ../../Data/H_catalogs/lncRNA_LncBookv2_0_GRCh38.gtf.gz ./H_catalogs/
+cp ../../data/H_catalogs/bigTranscriptome.gtf.gz ./H_catalogs/
+cp ../../data/H_catalogs/fantomCat.gtf.gz ./H_catalogs/
+cp ../../data/H_catalogs/gencode20+.gtf.gz ./H_catalogs/
+cp ../../data/H_catalogs/miTranscriptome.gtf.gz ./H_catalogs/
+cp ../../data/H_catalogs/NONCODE.gtf.gz ./H_catalogs/
+cp ../../data/H_catalogs/refSeq.gtf.gz ./H_catalogs/
+cp ../../data/H_catalogs/gen27.gtf.gz ./H_catalogs/
+cp ../../data/H_catalogs/gen47.gtf.gz ./H_catalogs/
+cp ../../data/H_catalogs/chess3_1_2_GRCh38_lncRNA.gtf.gz ./H_catalogs/
+cp ../../data/H_catalogs/lncRNA_LncBookv2_0_GRCh38.gtf.gz ./H_catalogs/
 
 ##########################################################################################
 ##########################################################################################
@@ -107,7 +108,7 @@ for file in `ls ./H_catalogs/*gtf.gz | awk -F'/' '{print $NF}' | sed 's/.gtf.gz/
         echo '++++++ Looking for polyA supported TM ++++++'
         for end in 3 5
         do
-            zcat $file.$end.bed.gz | $utils/sortbed | bedtools slop -s -l 50 -r 10 -i stdin -g ../../Data/Additional/hg38.chrom.sizes | bedtools intersect -u -s -a stdin -b ../../Data/Additional/hg38.polyAsignals.bed | gzip > $file.$end.bed.vspolyAsignals.bedtsv.gz
+            zcat $file.$end.bed.gz | $utils/sortbed | bedtools slop -s -l 50 -r 10 -i stdin -g ../../data/additional/hg38.chrom.sizes | bedtools intersect -u -s -a stdin -b ../../data/additional/hg38.polyAsignals.bed | gzip > $file.$end.bed.vspolyAsignals.bedtsv.gz
         done
         echo '>> Done <<'
 
@@ -115,7 +116,7 @@ for file in `ls ./H_catalogs/*gtf.gz | awk -F'/' '{print $NF}' | sed 's/.gtf.gz/
         echo '++++++ Looking for CAGE supported TM ++++++'
         for end in 3 5
         do
-            zcat $file.$end.bed.gz | $utils/sortbed | bedtools slop -s -l 50 -r 50 -i stdin -g ../../Data/Additional/hg38.chrom.sizes | bedtools intersect -u -s -a stdin -b ../../Data/Additional/hg38_fair+new_CAGE_peaks_phase1and2.bed | gzip > $file.$end.bed.vsCage.fantom.bedtsv.gz
+            zcat $file.$end.bed.gz | $utils/sortbed | bedtools slop -s -l 50 -r 50 -i stdin -g ../../data/additional/hg38.chrom.sizes | bedtools intersect -u -s -a stdin -b ../../data/additional/hg38_fair+new_CAGE_peaks_phase1and2.bed | gzip > $file.$end.bed.vsCage.fantom.bedtsv.gz
         done
         echo '>> Done <<'
 
@@ -171,7 +172,7 @@ for file in `ls ./H_catalogs/*gtf.gz | awk -F'/' '{print $NF}' | sed 's/.gtf.gz/
 ##########################################################################################
 # Copy necessary files and transform them inplace
 ## Recount data
-zcat ../../Data/Additional/recount3_final.pass1.gff3.gz | awk '{print $1"\t"$4"\t"$5"\t"$6"\t"$7}' > Recount_support/recount3_final.pass1.pseudo.bed
+zcat ../../data/additional/hg38_recount3.gff3.gz | awk '{print $1"\t"$4"\t"$5"\t"$6"\t"$7}' > Recount_support/hg38_recount3.pseudo.bed
 
 # Run intersecting: catalogs with recount data
 echo "Running intersection"
@@ -191,7 +192,7 @@ for file in `ls ./H_catalogs/*gtf.gz | awk -F'/' '{print $NF}' | sed 's/.gtf.gz/
       echo "~~~ Right-outer joining recount data with Recount_support/$file introns  ~~~"
       # Right-outer join seems easier for join.py script than left-outer join which is I guess not supported
       # Results are as expected, but be sure that u submit recount as "file a"
-      $utils/join.py -a Recount_support/recount3_final.pass1.pseudo.bed -b Recount_support/$file.introns -x 1,2,3,5 -y 1,2,3,4 -u > Recount_support/${file}_with_recount.tsv
+      $utils/join.py -a Recount_support/hg38_recount3.pseudo.bed -b Recount_support/$file.introns -x 1,2,3,5 -y 1,2,3,4 -u > Recount_support/${file}_with_recount.tsv
       # Calculate supported and unsupported tx
       total_tx=`cat Recount_support/$file.introns | awk '{print $5}' | sort | uniq | wc -l`
       # Fortunately as < 50 awk prints also "-" that were assigned to unmatched introns
