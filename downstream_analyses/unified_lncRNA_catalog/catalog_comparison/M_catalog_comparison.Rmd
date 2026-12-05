@@ -17,10 +17,10 @@
 # +++++++++++++++++++++++++++++++++++++++++++++
 # REQUIREMENTS
 # +++++++++++++++++++++++++++++++++++++++++++++
-# 1) Catalogs in gtf.gz file format in ./Data/M_catalogs/ directory.
-# 2) Additional files in ./Data/Additional/ directory.
-# 3) Installed bedtools v2.31.0
-# 4) Utils in ../../Utils/ directory:
+# 1) Catalogs in gtf.gz file format in unified_lncRNA_catalog/data/M_catalogs/ directory.
+# 2) Additional files in unified_lncRNA_catalog/data/additional/ directory.
+# 3) Installed bedtools v2.30.0
+# 4) Utils in unified_lncRNA_catalog/utils/ directory:
 #     - bed12togff
 #     - buildLoci.pl
 #     - gffToHash.pm
@@ -33,7 +33,7 @@
 # +++++++++++++++++++++++++++++++++++++++++++++
 # DESCRIPTION
 # +++++++++++++++++++++++++++++++++++++++++++++
-# Takes data in gtf format from ./Data/M_catalogs/ and calculates mouse catalog comparison plot input
+# Takes data in gtf format from unified_lncRNA_catalog/data/M_catalogs/ and calculates mouse catalog comparison plot input
 
 ##########################################################################################
 # Clean-up generated data
@@ -66,14 +66,14 @@ set -o pipefail # exit on any non-0 exit status in pipe
 cd .temp_M/
 
 # Set paths
-utils=../../Utils
+utils=../../utils
 
 # Copy M_catalogs
-cp ../../Data/M_catalogs/gencodeM3+.gtf.gz ./M_catalogs/
-cp ../../Data/M_catalogs/genM16.gtf.gz ./M_catalogs/
-cp ../../Data/M_catalogs/genM36_mm10.gtf.gz ./M_catalogs/genM36.gtf.gz
-cp ../../Data/M_catalogs/refSeq.gtf.gz ./M_catalogs/
-cp ../../Data/M_catalogs/NONCODE.gtf.gz ./M_catalogs/
+cp ../../data/M_catalogs/gencodeM3+.gtf.gz ./M_catalogs/
+cp ../../data/M_catalogs/genM16.gtf.gz ./M_catalogs/
+cp ../../data/M_catalogs/genM36_mm10.gtf.gz ./M_catalogs/genM36.gtf.gz
+cp ../../data/M_catalogs/refSeq.gtf.gz ./M_catalogs/
+cp ../../data/M_catalogs/NONCODE.gtf.gz ./M_catalogs/
 
 ##########################################################################################
 ##########################################################################################
@@ -102,7 +102,7 @@ for file in `ls ./M_catalogs/*gtf.gz | awk -F'/' '{print $NF}' | sed 's/.gtf.gz/
         echo '++++++ Looking for polyA supported TM ++++++'
         for end in 3 5
         do
-            zcat $file.$end.bed.gz | $utils/sortbed | bedtools slop -s -l 50 -r 10 -i stdin -g ../../Data/Additional/mm10.chrom.sizes | bedtools intersect -u -s -a stdin -b ../../Data/Additional/mm10.polyAsignals.bed | gzip > $file.$end.bed.vspolyAsignals.bedtsv.gz
+            zcat $file.$end.bed.gz | $utils/sortbed | bedtools slop -s -l 50 -r 10 -i stdin -g ../../data/additional/mm10.chrom.sizes | bedtools intersect -u -s -a stdin -b ../../data/additional/mm10.polyAsignals.bed | gzip > $file.$end.bed.vspolyAsignals.bedtsv.gz
         done
         echo '>> Done <<'
 
@@ -110,7 +110,7 @@ for file in `ls ./M_catalogs/*gtf.gz | awk -F'/' '{print $NF}' | sed 's/.gtf.gz/
         echo '++++++ Looking for CAGE supported TM ++++++'
         for end in 3 5
         do
-            zcat $file.$end.bed.gz | $utils/sortbed | bedtools slop -s -l 50 -r 50 -i stdin -g ../../Data/Additional/mm10.chrom.sizes | bedtools intersect -u -s -a stdin -b ../../Data/Additional/mm10_fair+new_CAGE_peaks_phase1and2.bed | gzip > $file.$end.bed.vsCage.fantom.bedtsv.gz
+            zcat $file.$end.bed.gz | $utils/sortbed | bedtools slop -s -l 50 -r 50 -i stdin -g ../../data/additional/mm10.chrom.sizes | bedtools intersect -u -s -a stdin -b ../../data/additional/mm10_fair+new_CAGE_peaks_phase1and2.bed | gzip > $file.$end.bed.vsCage.fantom.bedtsv.gz
         done
         echo '>> Done <<'
 
@@ -166,7 +166,7 @@ for file in `ls ./M_catalogs/*gtf.gz | awk -F'/' '{print $NF}' | sed 's/.gtf.gz/
 ##########################################################################################
 # Copy necessary files and transform them inplace
 ## Recount data
-zcat ../../Data/Additional/m38_recount3.bed.gz | awk '{print $1"\t"$2+1"\t"$3"\t"$5"\t"$6}' > Recount_support/m38_recount3.pseudo.bed
+zcat ../../data/additional/m38_recount3.bed.gz | awk '{print $1"\t"$2+1"\t"$3"\t"$5"\t"$6}' > Recount_support/m38_recount3.pseudo.bed
 
 # Run intersecting: catalogs with recount data
 echo "Running intersection"

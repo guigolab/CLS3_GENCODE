@@ -9,19 +9,19 @@
 set -e          # exit on any non-0 exit status
 set -o pipefail # exit on any non-0 exit status in pipe
 
-# Download data for /Data/Source/Additional/ directory
-echo "~~~~~~~~~ Downloading files for /Data/Source/Additional/ directory"
-cd ./Data/Source/Additional/
-chmod +x README.sh
-./README.sh
+# Download data for /data/additional/ directory
+echo "~~~~~~~~~ Downloading files for /data/additional/ directory"
+cd ./data/additional/
+chmod +x .download_data.sh
+./.download_data.sh
 echo "+++++ DONE +++++"
 cd -
 
-# Download data for /Data/Source/masterTable/ directory
-echo "~~~~~~~~~ Downloading files for /Data/Source/masterTable/ directory"
-cd ./Data/Source/masterTable/
-chmod +x README.sh
-./README.sh
+# Download data for /data/masterTable/ directory
+echo "~~~~~~~~~ Downloading files for /data/masterTable/ directory"
+cd ./data/masterTable/
+chmod +x .download_data.sh
+./.download_data.sh
 echo "+++++ DONE +++++"
 cd -
 
